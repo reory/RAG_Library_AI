@@ -24,7 +24,7 @@ def test_load_llm_builds_chain(
     monkeypatch.setattr(app, "Chroma", fake_chroma_class)
     monkeypatch.setattr(app, "ChatGoogleGenerativeAI", fake_llm_class)
 
-    # Call the refactored initialization function
+    # Call the refactored initialisation function
     retriever, prompt, llm, guardrail = app.load_rag_components()
 
     # Assert that all components were built correctly

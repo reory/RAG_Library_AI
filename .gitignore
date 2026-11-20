@@ -27,6 +27,7 @@ wheels/
 .installed.cfg
 *.egg
 repomix/
+*.coverage
 
 # Virtual Environments
 venv/

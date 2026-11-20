@@ -14,7 +14,7 @@ def patch_heavy_imports_globally(monkeypatch, fake_chroma_class, fake_llm_class,
     """
     Globally intercepts and replaces real LangChain/Chroma/Google classes 
     with light fake equivalents before any 
-    module initialization can trigger network/disk I/O.
+    module initialisation can trigger network/disk I/O.
     """
 
     # Patch Chroma vectorstore

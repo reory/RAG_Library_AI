@@ -14,30 +14,28 @@ This project is a Retrieval-Augmented Generation (RAG) application designed to a
 
 ---
 
+## 🌐 Live Demo
+
+Try the live Hugging Face deployment:
+
+👉 [Launch RAG Library AI](https://reory-rag-library-ai.hf.space/)
+
+---
+
 ## 📑 Table of Contents
 
 | Section | Link |
 |----------|----------|
-| Problem | [The Problem](#-the-problem) |
-| Solution | [The Solution](#-the-solution) |
-| Screenshots | [Screenshots](#-screenshots) |
-| Key Features | [Key Features](#-features) |
-| Project Structure | [Project Structure](#-project-structure) |
-| Getting Started | [Getting Started](#-getting-started) |
-| Usage | [Usage](#-usage) |
-| Testing | [Testing](#-pytest) |
-| Hallucination Guardrail | [Hallucination Guardrail](#️-how-the-hallucination-guardrail-works) |
-| Roadmap Features | [Roadmap Features](#️-roadmap) |
-
----
-
-## 🚨 The Problem
-
-Large language models can generate useful responses, but they are limited to the information available during training. This can lead to outdated, incomplete, or unverified answers when working with external knowledge sources.
-
-## ✅ The Solution
-
-This RAG AI Agent combines retrieval and generation to provide grounded responses using external documents and datasets. By retrieving relevant context before generation, the system helps improve accuracy, reduce hallucinations, and deliver more reliable answers.
+| Why This Project Exists | [The problem and solution.](#-why-this-project-exists) |
+| Architectural Diagram | [Project overview.](#️-architectural-diagram) |
+| Screenshots | [Application walkthrough.](#-screenshots) |
+| Key Features | [Main functionality and architecture.](#-features) |
+| Project Structure | [Repository organisation.](#-project-structure) |
+| Getting Started | [Installation and configuration.](#-getting-started) |
+| Usage | [Running the web and CLI interface.](#-usage) |
+| Testing | [Pytest Suite.](#-pytest) |
+| Hallucination Guardrail | [Semantic Verification.](#️-how-the-hallucination-guardrail-works) |
+| Roadmap Features | [Future Improvements.](#️-roadmap-features) |
 
 ---
 
@@ -51,15 +49,56 @@ The goal was not simply to build another RAG assistant, but to investigate metho
 
 ---
 
+## 🏗️ Architectural Diagram
+
+Documents are chunked, embedded, indexed in ChromaDB, retrieved on demand, and verified by a semantic guardrail before responses are returned to the user.
+
+```plaintext
+PDF Books
+    ↓
+fast_chunker (Rust)
+    ↓
+Embeddings
+    ↓
+ChromaDB
+    ↓
+Retriever
+    ↓
+Gemini
+    ↓
+Guardrail Audit
+    ↓
+User Response
+```
+
+---
+
 ## 📸 Screenshots
 
 UI of the Rag Library Dashboard
-![Light Mode](screenshots/dashboard1.png)
-![Dashboard](screenshots/dashboard2.png)
+
+### Screenshot 1
+
+**Interactive RAG Search Experience**
+A simple web interface that enables users to query a Python-focused knowledge base using natural language.
+![Dashboard 1](screenshots/dashboard1.png)
+
+### Screenshot 2
+
+**Context-Grounded AI Responses**
+Answers are generated from retrieved document chunks, helping reduce hallucinations and improve response accuracy.
+![Dashboard 2](screenshots/dashboard2.png)
+
+### Screenshot 3
+
+**Context-Aware Guardrails**
+When relevant source material is unavailable, the system responds with "The answer isn't in the context" instead of generating unsupported information.
+![Dashboard 3](screenshots/dashboard3.png)
 
 ---
 
 ## 🚀 Key Features
+
 - Dual Interfaces: Interaction via a clean Streamlit Web Dashboard `(app.py)` or a lightweight CLI Tool `(query.py)`.
 
 - Rust-Powered Performance: Document ingestion uses a custom high-speed text splitting package `(fast_chunker)` built with `Rust` and exposed to `Python` using `PyO3`.
@@ -68,12 +107,15 @@ UI of the Rag Library Dashboard
 
 - Deterministic Safety Fallbacks: Completely blocks hallucinated library syntax or jumbled text blocks, gracefully bypassing checks only when the AI correctly identifies a lack of context.
 
+- Multiple Interfaces: Query the knowledge base through either the Streamlit web dashboard or the lightweight command-line interface.
+
 ---
 
 ## 📁 Project Structure
+
 The project architecture is structured for scalability, featuring isolated scanning, processing, and documentation assembly engines.
 
-```python
+```plaintext
 rag-technical-app/
 ├── fast_chunker/          # Custom Rust text splitting module
 │   ├── src/
@@ -96,7 +138,7 @@ rag-technical-app/
 
 ## 🚀 Getting Started
 Prerequisites
-Python 3.11 or higher
+Python 3.10 or higher
 
 A Google Gemini API Key (obtained via Google AI Studio)
 
@@ -105,18 +147,18 @@ Clone the repository and move into your project root:
 
 ```Bash
 git clone <https://github.com/reory/rag_library_ai>
-cd rag-technical-app
+cd rag_library_ai
 ```
 ### Create and activate a virtual environment:
 
 ```Bash
 # Windows
-python -m venv venv
-venv\Scripts\activate
+uv venv .venv
+.venv\Scripts\activate
 
 # macOS / Linux
-python3 -m venv venv
-source venv/bin/activate
+uv venv .venv
+source .venv/bin/activate
 ```
 ### Install the project dependencies. 
 This automatically installs the specialized, pre-compiled fast_chunker Linux/Windows target wheel along with core frameworks:
@@ -134,7 +176,7 @@ uv sync
 Run the ingestion pipeline to compile the high-speed Rust chunks into your persistent vector store:
 
 ```Bash
-python ingest.py
+uv run python ingest.py
 ```
 
 ---
@@ -144,22 +186,30 @@ python ingest.py
 Launch the responsive, styled dashboard interface locally:
 
 ```Bash
-python -m streamlit run app.py
+uv run streamlit run app.py
 ```
 - Open http://localhost:8501 in your browser.
 
 The UI features styled badge elements for core Python libraries, interactive querying, a quick history clear utility, and full audit logs mapping your Guardrail Verification parameters.
 
+### Command-Line Interface (CLI) 
+Run the lightweight terminal interface:
+
+```bash 
+uv run python query.py
+```
+
 ---
 
 ## 🛡️ How the Hallucination Guardrail Works
+
 - Every response undergoes a real-time verification pipeline before reaching the interface:
 
 - Extraction & Generation: The system retrieves the top 3 document chunks and prompts Gemini 2.5 Flash to answer using only that context.
 
 - Semantic Auditing: A local SentenceTransformer maps both the raw context and the AI's response into dense vector arrays.
 
-- Similarity Check: A Cosine Similarity calculation evaluates factual alignment. If the score drops below 0.62, the response is immediately blocked.
+- Similarity Check: A Cosine Similarity calculation evaluates factual alignment. If the score drops below 0.60, the response is immediately blocked.
 
 - Safe Refusal Pass: Standard phrases admitting a lack of context (e.g., "The answer isn't in the context") bypass the math filter with a perfect 1.0 score.
 
@@ -174,10 +224,12 @@ class RAGGuardrail:
 ---
 
 ## 🧪 Pytest
-- Type in the terminal
+- Run the test suite:
+
 ```bash
 python -m pytest
 ```
+
 ---
 
 ## 🛣️ Roadmap Features
@@ -185,18 +237,13 @@ python -m pytest
 - [x] High-speed Rust text chunking integration (`fast_chunker`).
 - [x] Core Streamlit Web UI and CLI query processing pipelines.
 - [x] Semantic Guardrail Verification (Cosine Similarity Verification).
-- [ ] Source Citation
-Display document names and source references alongside answers.
-- [ ] Conversational Memory
-Support multi-turn discussions using Streamlit session state.
-- [ ] Semantic Input Routing
-Reject out-of-scope questions before retrieval.
-- [ ] Self-Correction Loop
-Retry responses when guardrail verification fails.
-- [ ] Multi-Document Knowledge Graph
-Link related concepts across documents to improve retrieval.
+- [ ] Source Citation Display: Document names and source references alongside answers.
+- [ ] Conversational Memory Support: Multi-turn discussions using Streamlit session state.
+- [ ] Semantic Input Routing: Reject out-of-scope questions before retrieval.
+- [ ] Self-Correction Loop: Retry responses when guardrail verification fails.
+- [ ] Multi-Document Knowledge Graph: Link related concepts across documents to improve retrieval.
 
 ---
 
-* **Built by Roy Peters** 🙂
+* **Built by Roy Peters** 😁
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Roy%20Peters-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/roy-p-74980b382/)

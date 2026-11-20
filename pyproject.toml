@@ -17,9 +17,35 @@ dependencies = [
     "protobuf<4.0.0",
     "pypdf>=6.10.2",
     "python-dotenv>=1.2.2",
-    "pytest>=8.0.0",
-    "pytest>=8.0.0",
-    "pytest-cov>=6.0.0",
     "sentence-transformers>=5.4.1",
     "streamlit>=1.57.0",
+    "torchvision>=0.29.2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=6.0.0",
+]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+
+addopts = [
+    "--cov=rag_technical_app",
+    "--cov=ingest",
+    "--cov=query",
+    "--cov-report=term-missing",
+    "--cov-report=html",
+    "-vv",
+]
+
+testpaths = ["tests"]
+
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+
+filterwarnings = [
+    "ignore:datetime\\.datetime\\.utcfromtimestamp\\(\\) is deprecated:DeprecationWarning:google\\.protobuf",
 ]

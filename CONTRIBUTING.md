@@ -2,7 +2,19 @@
 
 Thank you for your interest in contributing.
 
-RAG Library AI is an experimental Retrieval-Augmented Generation (RAG) application focused on grounded responses, semantic verification, and hallucination reduction. Contributions that improve reliability, performance, testing, documentation, and user experience are always welcome.
+RAG Library AI is an experimental Retrieval-Augmented Generation (RAG) application that combines vector search, LLM generation, and semantic guardrails to improve answer reliability and reduce hallucinations.
+
+Contributions focused on reliability, performance, testing, documentation, and user experience are always welcome.
+
+---
+
+## 🌐 Live Demo
+
+A live deployment is available on Hugging Face:
+
+👉 https://reory-rag-library-ai.hf.space/
+
+Testing changes against the live deployment before opening a pull request is encouraged where practical.
 
 ---
 
@@ -15,6 +27,22 @@ git clone https://github.com/reory/rag_library_ai.git
 cd rag_library_ai
 ```
 
+### Create a Virtual Environment
+
+#### Windows
+
+```bash
+uv venv .venv
+.venv\Scripts\activate
+```
+
+#### macOS / Linux
+
+```bash
+uv venv .venv
+source .venv/bin/activate
+```
+
 ### Install Dependencies
 
 ```bash
@@ -25,22 +53,32 @@ uv sync
 
 Create a `.env` file in the project root:
 
-```text
+```env
 GOOGLE_API_KEY=your_api_key_here
 ```
 
 ### Ingest Documents
 
-Build the vector database from your source documents:
+Build the ChromaDB vector store from your source documents:
 
 ```bash
-python ingest.py
+uv run python ingest.py
 ```
 
 ### Run the Application
 
+Launch the Streamlit dashboard:
+
 ```bash
-streamlit run app.py
+uv run streamlit run app.py
+```
+
+### Run the CLI Interface
+
+Query the knowledge base directly from the terminal:
+
+```bash
+uv run python query.py
 ```
 
 ---
@@ -51,9 +89,9 @@ Please keep contributions:
 
 - Small and focused
 - Well documented
-- Consistent with the existing code style
+- Consistent with existing code style
 - Backed by tests where practical
-- Aligned with the project's goals
+- Aligned with project goals
 
 ### ✅ Good Contributions
 
@@ -62,7 +100,8 @@ Please keep contributions:
 - Documentation improvements
 - Performance enhancements
 - User interface improvements
-- Guardrail improvements
+- Retrieval quality improvements
+- Guardrail enhancements
 - Roadmap features
 
 ### ❌ Please Avoid
@@ -74,22 +113,34 @@ Please keep contributions:
 
 ---
 
-## 👨🏽‍💻 Development Notes
+## 👨‍💻 Development Notes
 
 ### Core Technologies
 
 This project uses:
 
-- Streamlit
 - LangChain
 - ChromaDB
 - Google Gemini
 - Sentence Transformers
-- Rust (PyO3) via `fast_chunker`
+- Streamlit
+- Rust (PyO3)
+- UV
+
+### Project Goals
+
+Core development principles include:
+
+- Reliable document retrieval
+- Grounded AI responses
+- Semantic verification
+- Hallucination reduction
+- Lightweight deployment
+- Clear developer experience
 
 ### Rust Components
 
-The `fast_chunker` package is used to accelerate document splitting during ingestion.
+The `fast_chunker` package accelerates document splitting during ingestion.
 
 Contributors modifying the Rust implementation should ensure the package builds successfully before submitting a pull request.
 
@@ -97,13 +148,11 @@ Contributors modifying the Rust implementation should ensure the package builds 
 
 ## 🧪 Testing
 
-Before submitting a pull request, please ensure:
+Before submitting a pull request, ensure the test suite passes:
 
 ```bash
-python -m pytest
+uv run pytest
 ```
-
-runs successfully.
 
 Contributors are encouraged to add tests for:
 
@@ -119,10 +168,10 @@ Contributors are encouraged to add tests for:
 
 When testing retrieval quality:
 
-- Use relevant technical documentation.
-- Verify source retrieval remains accurate.
-- Check that guardrail verification behaves as expected.
-- Confirm responses remain grounded in retrieved context.
+- Use relevant technical documentation
+- Verify source retrieval remains accurate
+- Check guardrail verification behaves as expected
+- Confirm responses remain grounded in retrieved context
 
 ---
 
@@ -136,7 +185,7 @@ If your contribution modifies the user interface, please include screenshots in 
 
 Contributions are especially welcome in:
 
-- Source Citation
+- Source Citation Display
 - Conversational Memory
 - Semantic Input Routing
 - Self-Correction Loops
